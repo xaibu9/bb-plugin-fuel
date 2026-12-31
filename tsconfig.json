@@ -23,6 +23,8 @@
   "include": [
     "server.ts",
     "app.tsx",
-    "src"
+    "src",
+    "test",
+    "vitest.config.ts"
   ]
 }
