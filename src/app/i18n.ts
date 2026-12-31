@@ -1,5 +1,5 @@
 // UI strings in Russian and English. Window and group labels from the server
-// are keys (`5h`, `week_model:Fable`, `claude_gpt`); unknown ones show as is.
+// are keys (`5h`, `5h_model:Gemini`, `week_model:Fable`, `claude_gpt`); unknown ones show as is.
 import { createContext, useContext } from "react";
 
 export type Lang = "ru" | "en";
@@ -144,6 +144,7 @@ const ru = {
     limit: "Лимит",
   } as Record<string, string>,
   weekModel: (m: string) => `${m}, неделя`,
+  fiveHourModel: (m: string) => `${m}, 5 часов`,
   groups: { gemini: "Gemini", claude_gpt: "Claude и GPT" } as Record<string, string>,
 };
 
@@ -285,6 +286,7 @@ const en: Strings = {
     limit: "Limit",
   },
   weekModel: (m) => `${m}, week`,
+  fiveHourModel: (m) => `${m}, 5 hours`,
   groups: { gemini: "Gemini", claude_gpt: "Claude and GPT" },
 };
 
@@ -304,7 +306,12 @@ export function useT(): Strings & { lang: Lang; locale: string; windowName(label
     ...s,
     lang,
     locale: lang === "ru" ? "ru-RU" : "en-US",
-    windowName: (label) => (label.startsWith("week_model:") ? s.weekModel(label.slice("week_model:".length)) : (s.windows[label] ?? label)),
+    windowName: (label) =>
+      label.startsWith("week_model:")
+        ? s.weekModel(label.slice("week_model:".length))
+        : label.startsWith("5h_model:")
+          ? s.fiveHourModel(label.slice("5h_model:".length))
+          : (s.windows[label] ?? label),
     groupName: (title) => s.groups[title] ?? title,
   };
 }

@@ -5,7 +5,7 @@ description: Read what the Fuel BB sidebar strip shows (Claude limit windows wit
 
 # Fuel BB
 
-The sidebar footer gets a full-width strip: a button for every provider bb reports usage for (`system.usageLimits`: claude-code, kimi-code, acp-cursor, acp-opencode, ...; not installed or not signed in means no button), an optional Gemini (Antigravity) button and Context. Each shows the longest window's percent used; a click opens a popover with details. Compacting the context there asks for confirmation and is disabled while the thread is answering.
+The sidebar footer gets a full-width strip above bb's own footer buttons (they stay visible): a button for every provider bb reports usage for (`system.usageLimits`: claude-code, kimi-code, acp-cursor, acp-opencode, ...; not installed or not signed in means no button), an optional Gemini (Antigravity) button and Context. Each shows the longest window's percent used, or a window of any length that is at 95% or more; a click opens a popover with details. Compacting the context there asks for confirmation and is disabled while the thread is answering.
 
 - `bb fuel status [--refresh] [--json]` — every provider and window bb reports (from bb's own usage data, no extra provider calls) with its reset and, when the Usage Forecast plugin is installed, whether it lasts until the reset; then every Antigravity quota group (weekly and 5-hour windows) and per-model quota. `--refresh` re-polls now instead of waiting for the 2-minute schedule.
 - `bb fuel thread <threadId> [--json]` — the thread's context fill and whether it is answering.
@@ -33,7 +33,7 @@ When bb's own kimi-code entry is not `ok`, the Kimi button reads `GET <base_url>
 
 ## Settings
 
-A gear in every popover header opens one settings view: which provider buttons the strip shows (every provider bb found, plus Gemini; Context is always there, and the buttons share the width equally), the accent color (default: the bb theme accent) and the language (Auto, RU, EN). Settings live in the plugin's server storage (RPC `prefs` / `setPrefs`), so every window and device sees the same. Providers bb reports as `ok` are shown unless switched off; Gemini is shown only when switched on (on first read it is on when agy already returned a quota). Window and group labels from the server are keys (`5h`, `week`, `month_code`, `week_model:Fable`, `claude_gpt`) that the app translates.
+A gear in every popover header opens one settings view: which provider buttons the strip shows (every provider bb found, plus Gemini; Context is always there, and the buttons share the width equally), the accent color (default: the bb theme accent) and the language (Auto, RU, EN). Settings live in the plugin's server storage (RPC `prefs` / `setPrefs`), so every window and device sees the same. Providers bb reports as `ok` are shown unless switched off; Gemini is shown only when switched on (on first read it is on when agy already returned a quota). Window and group labels from the server are keys (`5h`, `5h_model:Gemini`, `week`, `month_code`, `week_model:Fable`, `claude_gpt`) that the app translates.
 
 ## When an Antigravity (Gemini) request hits a limit
 

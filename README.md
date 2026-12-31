@@ -2,7 +2,7 @@
 
 ![Fuel BB](docs/screenshots/cover.png)
 
-A strip in the bb sidebar footer: one button per agent provider with the share of its
+A strip in the bb sidebar footer, above bb's own buttons: one button per agent provider with the share of its
 limit already used, plus the open thread's context fill. A click opens the details:
 every limit window, time to reset and, with the
 [Usage Forecast](https://github.com/ponomr/bb-plugin-usage-forecast) plugin, whether
@@ -78,6 +78,8 @@ bb fuel accounts | save-account [label] | switch-account <id|next> | remove-acco
 The account commands need account switching on.
 
 ## Testing
+
+`npm test` runs the unit and UI tests (Vitest and jsdom, any OS; no running bb needed).
 
 `npm run e2e` starts a separate, throwaway bb (its own data folder and ports,
 bundled plugins only), installs a copy of this plugin and checks the empty state,
