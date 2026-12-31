@@ -22,7 +22,6 @@ const REFRESH_MS = 2 * 60_000;
 const ACTIVE_REFRESH_MS = 15_000;
 const POPOVER_GAP = 8;
 const VIEWPORT_MARGIN = 12;
-const HIDE_FOOTER_CLASS = "lp-footer-hidden";
 
 /** A provider id from bb, `gemini`, or `context`. */
 type Section = string;
@@ -68,8 +67,8 @@ function threadIdFromDom(): string | null {
 }
 
 /**
- * Puts a container in place of bb's sidebar footer row (hidden while it is
- * mounted), with the footer's horizontal padding. Also tracks the open thread.
+ * Puts a container into bb's sidebar footer as its first row, above bb's own
+ * buttons (notifications, updates, other plugins). Also tracks the open thread.
  */
 function useFooterHost(): { host: HTMLElement | null; domThreadId: string | null } {
   const [host] = useState(() => rootElement("lp-host"));
@@ -81,19 +80,12 @@ function useFooterHost(): { host: HTMLElement | null; domThreadId: string | null
       frame = null;
       setDomThreadId(threadIdFromDom());
       const footer = visible('[data-sidebar="footer"]');
-      const slot = footer?.parentElement;
-      if (footer == null || slot == null) {
-        document.documentElement.classList.remove(HIDE_FOOTER_CLASS);
+      if (footer === null) {
         host.remove();
         setAttached(false);
         return;
       }
-      if (footer.nextElementSibling !== host) footer.after(host);
-      const cs = getComputedStyle(footer);
-      for (const side of ["paddingLeft", "paddingRight"] as const) {
-        if (host.style[side] !== cs[side]) host.style[side] = cs[side];
-      }
-      document.documentElement.classList.add(HIDE_FOOTER_CLASS);
+      if (footer.firstElementChild !== host) footer.prepend(host);
       setAttached(true);
     };
     const schedule = () => {
@@ -107,7 +99,6 @@ function useFooterHost(): { host: HTMLElement | null; domThreadId: string | null
       observer.disconnect();
       window.removeEventListener("popstate", schedule);
       if (frame !== null) cancelAnimationFrame(frame);
-      document.documentElement.classList.remove(HIDE_FOOTER_CLASS);
       host.remove();
     };
   }, [host]);
@@ -282,8 +273,8 @@ function ProviderDetails({ provider, name, icon, now }: { provider: ProviderLimi
         <Empty>{provider.source === "plugin" ? t.pluginNoData : t.claudeEmpty}</Empty>
       ) : (
         <div className="lp-stack">
-          {provider.windows.map((w) => (
-            <WindowMeter key={w.label} w={w} now={now} />
+          {provider.windows.map((w, i) => (
+            <WindowMeter key={`${w.label}:${i}`} w={w} now={now} />
           ))}
         </div>
       )}
@@ -637,11 +628,15 @@ function Popover({ anchor, onClose, style, children }: { anchor: HTMLElement; on
 
 /* Strip */
 
-/** The strip shows the longest window for every provider: month, else week, else the rest. */
+/**
+ * The strip shows the longest window for every provider: month, else week, else the rest.
+ * A used-up window of any length comes first, because it blocks the provider right now.
+ */
 function longest(windows: Array<{ label: string; usedPercent: number }>): { percent: number; window: string } | null {
   const rank = (label: string) => (/^month/.test(label) ? 2 : /^week/.test(label) ? 1 : 0);
   const top = Math.max(-1, ...windows.map((w) => rank(w.label)));
-  const picked = windows.filter((w) => rank(w.label) === top);
+  const usedUp = windows.filter((w) => level(w.usedPercent) === "crit");
+  const picked = usedUp.length > 0 ? usedUp : windows.filter((w) => rank(w.label) === top);
   if (picked.length === 0) return null;
   const worst = picked.reduce((a, b) => (b.usedPercent > a.usedPercent ? b : a));
   return { percent: clamp(worst.usedPercent), window: worst.label };

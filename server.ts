@@ -59,12 +59,20 @@ const PREFS_KEY = "prefs";
 const OLD_DEFAULT_ACCENT = "#b795f3";
 const PROVIDER_STATUSES = new Set(["ok", "not_installed", "unauthenticated", "expired", "error"]);
 
-function windowLabel(w: { label?: unknown; kind?: unknown; model?: unknown }): string {
+/**
+ * The window's length comes from bb's `kind`; the label text only decides when bb sends no kind.
+ * A model group can have both lengths (Antigravity), so `model` alone never means "week".
+ */
+export function windowLabel(w: { label?: unknown; kind?: unknown; model?: unknown }): string {
   const label = typeof w.label === "string" ? w.label : "";
-  if (label === "Weekly limit" || (w.kind === "weekly" && w.model == null)) return "week_all";
-  if (typeof w.model === "string" && w.model !== "") return `week_model:${w.model[0].toUpperCase()}${w.model.slice(1)}`;
-  if (/session|5.?h/i.test(label) || w.kind === "session") return "5h";
-  return label || "limit";
+  const kind = typeof w.kind === "string" ? w.kind : null;
+  const model = typeof w.model === "string" && w.model !== "" ? `${w.model[0].toUpperCase()}${w.model.slice(1)}` : null;
+  const fiveHour = kind === "five-hour" || kind === "session" || (kind === null && /session|\b(5|five)[\s-]?h/i.test(label));
+  if (fiveHour) return model === null ? "5h" : `5h_model:${model}`;
+  if (kind === "weekly" || (kind === null && (model !== null || /week/i.test(label)))) return model === null ? "week_all" : `week_model:${model}`;
+  // A window of another length: bb still calls it "Current session" (Codex Free resets after weeks).
+  if (model !== null) return label || model;
+  return label === "" || /session/i.test(label) ? "limit" : label;
 }
 
 function forecastFor(snapshot: ForecastSnapshot | null, providerId: string, label: unknown, usedPercent: number, resetsAt: number | null): Forecast | null {

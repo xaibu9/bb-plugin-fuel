@@ -36,20 +36,12 @@
 .lp-root [data-level="warn"] { --lp-level: var(--lp-warn); }
 .lp-root [data-level="crit"] { --lp-level: var(--lp-crit); }
 
+/* The first row of bb's footer; the footer's own padding and gap place it. */
 .lp-host {
   display: flex;
-  flex: 1;
+  flex: none;
   flex-direction: column;
-  justify-content: center;
-  position: relative;
-  z-index: 1;
   min-width: 0;
-  padding: 0.5rem;
-}
-
-/* The strip replaces bb's footer row while the plugin runs. */
-html.lp-footer-hidden [data-sidebar="footer"] {
-  display: none !important;
 }
 
 [data-collapsible="icon"] .lp-host,
